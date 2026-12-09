@@ -1,0 +1,5257 @@
+{
+  "about": "Recorded inputs and answers of the router client this package replaces, for the equivalence test. Each case is one call the old client made in its own tests: the run inputs it saw (workflow, scope, stage, attempt, event, and `workflows`, the router config's table, when the call had one), the job table it posted to /place as class counts (null when it asked nothing; `token` is the OIDC token reply when that gave no token, so nothing was posted), earlier bodies a scheduler rejected before that one, the /place reply it got, and the route_<class> outputs it wrote. Run with tolerant_classes set to `tolerant_classes` below, this client posts the same counts and writes the same routes for every case. Repository names are replaced by acme/widgets and acme/gadgets. A switchover overlay that builds the job table from `inputs` must reproduce `jobs`.",
+  "tolerant_classes": ["macos-arm64", "linux-arm64"],
+  "cases": [
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "one OIDC request and one POST bind the run and publish routes plus waits"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "selection_contracts": "false"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the late call posts its stage and exactly N medium shards, and publishes their route"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "functional": "true",
+          "shards": "[1]",
+          "shardTotal": "1"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 1,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the late call posts its stage and exactly N medium shards, and publishes their route"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "functional": "true",
+          "shards": "[1,2]",
+          "shardTotal": "2"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 2,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the late call posts its stage and exactly N medium shards, and publishes their route"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "functional": "true",
+          "shards": "[1,2,3]",
+          "shardTotal": "3"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the late call posts its stage and exactly N medium shards, and publishes their route"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "functional": "true",
+          "shards": "[1,2,3,4,5]",
+          "shardTotal": "5"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 5,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a plan with no functional shards places nothing and asks for no token"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "shards": "[]",
+          "shardTotal": "0"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "an entry call with nothing selected still posts its zero counts, as before"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "relevant": "false"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {}
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a failed or unanswerable late call leaves the shards' route empty without failing the step"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "shards": "[1,2,3]",
+          "shardTotal": "3"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 500
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a failed or unanswerable late call leaves the shards' route empty without failing the step"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "shards": "[1,2,3]",
+          "shardTotal": "3"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a failed or unanswerable late call leaves the shards' route empty without failing the step"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "shards": "[1,2,3]",
+          "shardTotal": "3"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "aborted": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a failed or unanswerable late call leaves the shards' route empty without failing the step"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {},
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a failed or unanswerable late call leaves the shards' route empty without failing the step"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "shards": "[1,2,3]",
+          "shardTotal": "3"
+        },
+        "stage": "build",
+        "run_attempt": "1",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "fork/no id-token credentials emit empty outputs without attempting a token request"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": false
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "fork/no id-token credentials emit empty outputs without attempting a token request"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": false
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "disabled/missing classes stay empty and unknown waits preserve the hosted answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {}
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "disabled/missing classes stay empty and unknown waits preserve the hosted answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "hosted",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "disabled/missing classes stay empty and unknown waits preserve the hosted answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": null,
+              "reason": "no_finish_rate"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "hosted",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 500
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 403
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 204
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": null
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {}
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": []
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "invented",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "hosted",
+              "expected_wait_s": -1
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "invalid_json": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "status": 403
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "HTTP, transport, token and malformed-body failures all fail open without leaking secrets"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "status": 200,
+        "answer": {}
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "one shared 5000ms timer aborts token, placement or response-body waits"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "aborted": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "one shared 5000ms timer aborts token, placement or response-body waits"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "one shared 5000ms timer aborts token, placement or response-body waits"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "invalid_json": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "real fetch to an unreachable URL and a loopback 500 endpoint leaves the step successful"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "real fetch to an unreachable URL and a loopback 500 endpoint leaves the step successful"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 500
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "real fetch to an unreachable URL and a loopback 500 endpoint leaves the step successful"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a trusted run asks for its remote classes in the same POST and publishes their routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            },
+            "linux-arm64": {
+              "route": "hosted",
+              "expected_wait_s": null
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "server",
+        "route_linux-arm64": "hosted"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "untrusted or unreadable events never ask for a remote class"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "outside/codepress"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "untrusted or unreadable events never ask for a remote class"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": "unreadable",
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "untrusted or unreadable events never ask for a remote class"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {},
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "untrusted or unreadable events never ask for a remote class"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {},
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0
+      },
+      "rejected": [
+        {
+          "counts": {
+            "small": 4,
+            "medium": 1,
+            "large": 0,
+            "macos-arm64": 1,
+            "linux-arm64": 1
+          },
+          "status": 400
+        }
+      ],
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 500
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 503
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 401
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 503
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a 400 for the remote classes retries the Linux body alone; other failures stay fail-open"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a remote-only workflow sends just its remote counts"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "server",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a remote-only workflow sends just its remote counts"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "server",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": false
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "status": 403
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 503
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": []
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": false
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "status": 403
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 503
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "the fallback warning names a fixed stage and only a status code"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": []
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a malformed remote-class answer leaves only that class on its existing route"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": {
+              "route": "queued",
+              "expected_wait_s": 0
+            },
+            "linux-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": "server"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a malformed remote-class answer leaves only that class on its existing route"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": -1
+            },
+            "linux-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": "server"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a malformed remote-class answer leaves only that class on its existing route"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": "soon"
+            },
+            "linux-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": "server"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a malformed remote-class answer leaves only that class on its existing route"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": "server",
+            "linux-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": "server"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a malformed remote-class answer leaves only that class on its existing route"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": null,
+            "linux-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": "server"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a malformed remote-class answer leaves only that class on its existing route"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "queued",
+              "expected_wait_s": 0
+            },
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "only trusted first attempts send spill_counts and spill advice remains separate from class routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terraform": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "small": ["jq"]
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "only trusted first attempts send spill_counts and spill advice remains separate from class routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terraform": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "small": ["jq"]
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "only trusted first attempts send spill_counts and spill advice remains separate from class routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terraform": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {},
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "small": ["jq"]
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "only trusted first attempts send spill_counts and spill advice remains separate from class routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "remote",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "only trusted first attempts send spill_counts and spill advice remains separate from class routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "remote",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "only trusted first attempts send spill_counts and spill advice remains separate from class routes"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "large": {
+              "route": "remote",
+              "expected_wait_s": 0
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "an older scheduler's remote-class retry preserves eligible spill counts"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true",
+          "terraform": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 9,
+        "medium": 1,
+        "large": 0
+      },
+      "rejected": [
+        {
+          "counts": {
+            "small": 9,
+            "medium": 1,
+            "large": 0,
+            "macos-arm64": 1,
+            "linux-arm64": 1
+          },
+          "status": 400
+        }
+      ],
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "tool spill requires an acknowledgement and derives requirements from selected jobs"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "tool_spills": {
+            "small": "remote",
+            "medium": "remote"
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "tool spill requires an acknowledgement and derives requirements from selected jobs"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "tool_spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {}
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "tool spill requires an acknowledgement and derives requirements from selected jobs"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "tool_spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "small": []
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "tool spill requires an acknowledgement and derives requirements from selected jobs"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "tool_spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "small": ["jq"],
+            "medium": ["docker"]
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "tool spill requires an acknowledgement and derives requirements from selected jobs"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "tool_spills": {
+            "small": "remote",
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "small": ["docker", "jq"],
+            "medium": ["docker"]
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {}
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": null
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": []
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": "remote"
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "server",
+            "medium": "remote"
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": {
+              "route": "remote"
+            },
+            "medium": "remote"
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "small": "remote",
+            "medium": null
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "missing or malformed spill advice never drops a valid legacy placement answer"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 3,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "spills": {
+            "large": "remote"
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "reasons maps each kept class to its reason string, and is {} when placement fails"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            },
+            "macos-arm64": {
+              "route": "sideways",
+              "reason": "bad"
+            },
+            "linux-arm64": {
+              "route": "hosted",
+              "expected_wait_s": 0,
+              "reason": 7
+            },
+            "fast": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": "hosted"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "reasons maps each kept class to its reason string, and is {} when placement fails"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": null,
+        "event": null,
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "token": {
+        "status": 503
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's table posts each job once per class and writes the answered routes"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": {
+        "small": 1,
+        "medium": 1,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a table with zero jobs posts zero counts and keeps the answer"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {}
+        }
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {}
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's workflow with no table, a stage, or no OIDC asks for nothing"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's workflow with no table, a stage, or no OIDC asks for nothing"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's workflow with no table, a stage, or no OIDC asks for nothing"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "other.yml": {
+            "a": "small"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's workflow with no table, a stage, or no OIDC asks for nothing"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "e2e-route",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's workflow with no table, a stage, or no OIDC asks for nothing"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": false,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "codepress's own workflow with a table of its own counts that table, not the inventory"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true,
+        "workflows": {
+          "ci.yml": {
+            "lint": "large"
+          }
+        }
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 0,
+        "large": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's untrusted event sends nothing, so its jobs keep the hosted fallback"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "pull_request_target",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          },
+          "pull_request": {
+            "head": {
+              "repo": {
+                "full_name": "someone/codepress-app-template",
+                "fork": true
+              }
+            }
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's untrusted event sends nothing, so its jobs keep the hosted fallback"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "pull_request",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          },
+          "pull_request": {
+            "head": {
+              "repo": {
+                "full_name": "someone/codepress-app-template",
+                "fork": true
+              }
+            },
+            "base": {
+              "repo": {
+                "full_name": "acme/gadgets"
+              }
+            }
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's untrusted event sends nothing, so its jobs keep the hosted fallback"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "someone/codepress-app-template",
+            "fork": true
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": null,
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "another repository's untrusted event sends nothing, so its jobs keep the hosted fallback"
+      },
+      "inputs": {
+        "workflow": "dashboard.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "pull_request",
+        "event": {
+          "repository": {
+            "full_name": "acme/gadgets"
+          },
+          "pull_request": {
+            "head": {
+              "repo": {
+                "full_name": "acme/gadgets",
+                "fork": false
+              }
+            },
+            "base": {
+              "repo": {
+                "full_name": "acme/gadgets"
+              }
+            }
+          }
+        },
+        "repository": "acme/gadgets",
+        "oidc": true,
+        "workflows": {
+          "dashboard.yml": {
+            "dashboard": "small",
+            "build": "medium"
+          }
+        }
+      },
+      "jobs": {
+        "small": 1,
+        "medium": 1,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "spill invariant spill_counts + spill_tool_counts <= counts holds across all scope combinations"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "python_tests": "true",
+          "test_scope": "full",
+          "backend_staging_run": "false",
+          "backend_slow_run": "false",
+          "macbook": {
+            "outputs": {
+              "mac_python-backend-test": "[\"self-hosted\",\"Linux\",\"ARM64\",\"codepress-macbook-linux\"]"
+            }
+          }
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 6,
+        "medium": 0,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "spill invariant spill_counts + spill_tool_counts <= counts holds across all scope combinations"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "python_tests": "true",
+          "test_scope": "full",
+          "backend_staging_run": "false",
+          "backend_slow_run": "false",
+          "macbook": {
+            "outputs": {
+              "mac_python-backend-test": "[\"self-hosted\",\"Linux\",\"ARM64\",\"codepress-macbook-linux\"]"
+            }
+          }
+        },
+        "stage": "",
+        "run_attempt": "2",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 6,
+        "medium": 8,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "today's scheduler rejects the remote keys, and the Linux answer still arrives exactly as on main"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "python_tests": "true",
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 9,
+        "medium": 10,
+        "large": 0
+      },
+      "rejected": [
+        {
+          "counts": {
+            "small": 9,
+            "medium": 10,
+            "large": 0,
+            "macos-arm64": 1,
+            "linux-arm64": 1
+          },
+          "status": 400
+        }
+      ],
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "today's scheduler rejects the remote keys, and the Linux answer still arrives exactly as on main"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 4,
+        "medium": 1,
+        "large": 0
+      },
+      "rejected": [
+        {
+          "counts": {
+            "small": 4,
+            "medium": 1,
+            "large": 0,
+            "macos-arm64": 1,
+            "linux-arm64": 1
+          },
+          "status": 400
+        }
+      ],
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "today's scheduler rejects the remote keys, and the Linux answer still arrives exactly as on main"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "python_tests": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "hosted",
+              "expected_wait_s": null,
+              "reason": "no_finish_rate"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": null,
+              "reason": "no_finish_rate"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "hosted",
+        "route_medium": "hosted",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "today's scheduler rejects the remote keys, and the Linux answer still arrives exactly as on main"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "today's scheduler rejects the remote keys, and the Linux answer still arrives exactly as on main"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 400
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "the commissioned scheduler answers the Mac classes in the same request"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "python_tests": "true",
+          "terminal_actor_helper_mac": "true",
+          "terminal_rust": "true",
+          "terminal_desktop_use_host": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 9,
+        "medium": 10,
+        "large": 0,
+        "macos-arm64": 1,
+        "linux-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            },
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "capacity_available"
+            },
+            "linux-arm64": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "capacity_available"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "server",
+        "route_linux-arm64": "server"
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "the commissioned scheduler answers the Mac classes in the same request"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "capacity_available"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "server",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "the commissioned scheduler answers the Mac classes in the same request"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "hosted",
+              "expected_wait_s": 0,
+              "reason": "no_remote_host"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "hosted",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "the commissioned scheduler answers the Mac classes in the same request"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "capacity_available"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "server",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "the commissioned scheduler answers the Mac classes in the same request"
+      },
+      "inputs": {
+        "workflow": "terminal-macos-compile.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 1
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "hosted",
+              "expected_wait_s": 0,
+              "reason": "no_remote_host"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "hosted",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "the commissioned scheduler answers the Mac classes in the same request"
+      },
+      "inputs": {
+        "workflow": "terminal-speech-helper.yml",
+        "scope": {},
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "macos-arm64": 2
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "macos-arm64": {
+              "route": "hosted",
+              "expected_wait_s": null,
+              "reason": "no_finish_rate"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "hosted",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "Web E2E's two calls for one run keep separate decisions in the real router"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "relevant": "true"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 6,
+        "medium": 5,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "empty_queue"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "Web E2E's two calls for one run keep separate decisions in the real router"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "functional": "true",
+          "shards": "[1,2,3]",
+          "shardTotal": "3"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "capacity_available"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run-scheduler.test.mjs",
+        "test": "Web E2E's two calls for one run keep separate decisions in the real router"
+      },
+      "inputs": {
+        "workflow": "web-e2e.yml",
+        "scope": {
+          "functional": "true",
+          "shards": "[1,2,3,4]",
+          "shardTotal": "4"
+        },
+        "stage": "e2e-route",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets"
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 0,
+        "medium": 4,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "capacity_available"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "server",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    }
+  ]
+}

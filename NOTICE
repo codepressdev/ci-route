@@ -1,0 +1,19 @@
+ci-route
+Copyright 2026 Quant Five LLC
+
+This product is licensed under the Apache License, Version 2.0 (LICENSE).
+
+Third-party software
+--------------------
+
+The action has no runtime dependencies and downloads nothing: it runs on the
+Node.js that GitHub's runner provides. Its tests can load the ci-runners
+scheduler (https://github.com/codepressdev/ci-runners, Apache License 2.0)
+from a checkout beside this one.
+
+Trademarks
+----------
+
+CodePress is a trademark of Quant Five LLC. The Apache License 2.0 grants no
+permission to use it (section 6), except to describe where this software
+comes from. GitHub and the other names above are trademarks of their owners.

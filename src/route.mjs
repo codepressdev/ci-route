@@ -1,0 +1,356 @@
+// ci-route: ask a ci-runners scheduler's /place where each runner class of
+// this run should go, and write one `route_<class>` output per class.
+//
+// The caller gives the job table (class -> how many jobs of that class this
+// run will start), the /place URL and the OIDC audience the scheduler expects
+// (its config.json `router_oidc.audience`). The client mints an Actions OIDC
+// token for that audience, posts the counts with protocol `v: 1`, and writes
+// each answered class's route: "server", "hosted", or empty. Any error leaves
+// every output empty, so a job keeps whatever routing it has without the
+// router, and the step itself never fails. The one exception is a class the
+// caller lists in `tolerant_classes` (a flaky remote pool, say): a malformed
+// answer for it drops only that class.
+//
+// Node built-ins and fetch only: the Action runs with no install step.
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+
+export const PROTOCOL_VERSION = 1;
+// One shared budget for the token request, the /place call and its body.
+export const BUDGET_MS = 5_000;
+export const MAX_CLASSES = 64;
+export const CLASS_NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;
+// The same stage rule as the scheduler's request parsing.
+export const STAGE = /^[a-z][a-z0-9-]{0,63}$/;
+// Events whose run is the repository's own code. A pull_request counts only
+// when its head and base are this repository and the head is not a fork.
+export const TRUSTED_EVENTS = Object.freeze([
+  "push",
+  "schedule",
+  "workflow_dispatch",
+  "repository_dispatch",
+  "pull_request",
+]);
+// Never trusted, whatever `trusted_events` lists: it runs with the base
+// repository's token for a pull request from anywhere, forks included.
+export const NEVER_TRUSTED = Object.freeze(["pull_request_target"]);
+const EVENT_NAME = /^[a-z][a-z_]{0,63}$/;
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "[::1]", "localhost"]);
+
+/** A named configuration or request error. Its message never holds provider text. */
+export class RouteError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "RouteError";
+  }
+}
+
+const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** The job table: a JSON object of class name -> nonnegative integer count. */
+export function parseJobs(raw) {
+  if (raw === undefined || raw === null || String(raw).trim() === "")
+    throw new RouteError("jobs is required");
+  let jobs;
+  try {
+    jobs = typeof raw === "string" ? JSON.parse(raw) : raw;
+  } catch {
+    throw new RouteError("jobs must be a JSON object of class counts");
+  }
+  if (!record(jobs))
+    throw new RouteError("jobs must be a JSON object of class counts");
+  const entries = Object.entries(jobs);
+  if (entries.length > MAX_CLASSES)
+    throw new RouteError(`jobs may name at most ${MAX_CLASSES} classes`);
+  for (const [kind, count] of entries) {
+    if (!CLASS_NAME.test(kind))
+      throw new RouteError("jobs names an invalid class");
+    if (!Number.isSafeInteger(count) || count < 0)
+      throw new RouteError("jobs counts must be nonnegative integers");
+  }
+  return Object.fromEntries(entries);
+}
+
+/** The /place URL: https, or plain http to this machine's loopback only. */
+export function parsePlaceUrl(raw) {
+  if (!raw) throw new RouteError("place_url is required");
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new RouteError("place_url must be an https URL");
+  }
+  if (url.username || url.password)
+    throw new RouteError("place_url must not carry credentials");
+  if (
+    url.protocol === "https:" ||
+    (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname))
+  )
+    return url.href;
+  throw new RouteError("place_url must be an https URL");
+}
+
+export function parseAudience(raw) {
+  if (typeof raw !== "string" || !raw.trim())
+    throw new RouteError("audience is required");
+  return raw.trim();
+}
+
+export function parseStage(raw) {
+  if (!raw) return "";
+  if (!STAGE.test(raw))
+    throw new RouteError("stage must be a lowercase job id");
+  return raw;
+}
+
+/** Today's trusted events plus any the caller names, by exact name. */
+export function parseTrustedEvents(raw) {
+  const names = String(raw ?? "")
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  for (const name of names) {
+    if (!EVENT_NAME.test(name))
+      throw new RouteError("trusted_events names an invalid event");
+    if (NEVER_TRUSTED.includes(name))
+      throw new RouteError(`trusted_events may not name ${name}`);
+  }
+  return [...new Set([...TRUSTED_EVENTS, ...names])];
+}
+
+/** Whether this run is the repository's own code: never a fork's. */
+export function trustedEvent(
+  eventName,
+  event,
+  repository,
+  allowed = TRUSTED_EVENTS,
+) {
+  if (
+    typeof repository !== "string" ||
+    !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) ||
+    !record(event) ||
+    event.repository?.full_name !== repository ||
+    NEVER_TRUSTED.includes(eventName) ||
+    !allowed.includes(eventName)
+  )
+    return false;
+  if (eventName !== "pull_request") return true;
+  return (
+    event.pull_request?.head?.repo?.full_name === repository &&
+    event.pull_request?.head?.repo?.fork === false &&
+    event.pull_request?.base?.repo?.full_name === repository
+  );
+}
+
+function readEvent(env, readFile) {
+  try {
+    return JSON.parse(readFile(env.GITHUB_EVENT_PATH, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/** A class's answer: "server" or "hosted", with a finite wait or null. */
+export function validRoute(value) {
+  return (
+    record(value) &&
+    ["server", "hosted"].includes(value.route) &&
+    (value.expected_wait_s === null ||
+      (typeof value.expected_wait_s === "number" &&
+        Number.isFinite(value.expected_wait_s) &&
+        value.expected_wait_s >= 0))
+  );
+}
+
+/** Classes whose malformed answer drops only that class (space or comma separated). */
+export function parseTolerantClasses(raw) {
+  const names = String(raw ?? "")
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  if (names.some((name) => !CLASS_NAME.test(name)))
+    throw new RouteError("tolerant_classes names an invalid class");
+  return [...new Set(names)];
+}
+
+/**
+ * The answered routes for the table's classes, and the tolerant classes
+ * dropped for a malformed answer. A class the answer leaves out keeps an empty
+ * route. A malformed class fails the whole answer unless it is tolerant.
+ */
+export function parseAnswer(body, classes, tolerant = []) {
+  if (!record(body) || !record(body.routes))
+    throw new RouteError("malformed placement answer");
+  const routes = {};
+  const dropped = [];
+  for (const kind of classes) {
+    if (!Object.hasOwn(body.routes, kind)) continue;
+    if (validRoute(body.routes[kind])) routes[kind] = body.routes[kind];
+    else if (tolerant.includes(kind)) dropped.push(kind);
+    else throw new RouteError("malformed placement answer");
+  }
+  return { routes, dropped };
+}
+
+/** The request body /place reads (protocol v1). */
+export function placeBody(env, jobs, stage) {
+  return {
+    v: PROTOCOL_VERSION,
+    run_id: env.GITHUB_RUN_ID,
+    run_attempt: env.GITHUB_RUN_ATTEMPT,
+    workflow: env.GITHUB_WORKFLOW,
+    ...(stage ? { stage } : {}),
+    counts: jobs,
+  };
+}
+
+const input = (env, name) => env[`INPUT_${name.toUpperCase()}`] ?? "";
+
+export async function main({
+  env = process.env,
+  fetchImpl = globalThis.fetch,
+  readFile = fs.readFileSync,
+  appendFile = fs.appendFileSync,
+  warn = (message) => console.log(`::warning title=ci-route::${message}`),
+  error = (message) => console.log(`::error title=ci-route::${message}`),
+  budgetMs = BUDGET_MS,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout,
+} = {}) {
+  let classes = [];
+  let routes = {};
+  let timer;
+  // A fixed stage name for the warning, never provider text (which may carry
+  // request URLs or credentials); only a /place status code is appended.
+  let stage = "setup";
+  try {
+    // Configuration first: each problem is a named error.
+    let jobs, placeUrl, audience, placementStage, allowed, tolerant;
+    try {
+      jobs = parseJobs(input(env, "jobs"));
+      classes = Object.keys(jobs);
+      placeUrl = parsePlaceUrl(input(env, "place_url"));
+      audience = parseAudience(input(env, "audience"));
+      placementStage = parseStage(input(env, "stage"));
+      allowed = parseTrustedEvents(input(env, "trusted_events"));
+      tolerant = parseTolerantClasses(input(env, "tolerant_classes"));
+    } catch (problem) {
+      if (problem instanceof RouteError) error(problem.message);
+      throw problem;
+    }
+    // Nothing to place: an empty table, or a later stage with no jobs.
+    const counts = Object.values(jobs);
+    if (!counts.length || (placementStage && counts.every((n) => n === 0)))
+      return finish();
+    stage = "event";
+    if (
+      !trustedEvent(
+        env.GITHUB_EVENT_NAME,
+        readEvent(env, readFile),
+        env.GITHUB_REPOSITORY,
+        allowed,
+      )
+    )
+      throw new RouteError("untrusted event");
+    stage = "oidc";
+    if (
+      !env.ACTIONS_ID_TOKEN_REQUEST_URL ||
+      !env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
+    )
+      throw new RouteError("Actions OIDC unavailable (id-token: write)");
+    const controller = new AbortController();
+    timer = setTimer(() => controller.abort(), budgetMs);
+    const tokenUrl = new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+    tokenUrl.searchParams.set("audience", audience);
+    const tokenResponse = await fetchImpl(tokenUrl, {
+      headers: {
+        Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`,
+      },
+      signal: controller.signal,
+      redirect: "error",
+    });
+    if (tokenResponse.status !== 200)
+      throw new RouteError("OIDC token request failed");
+    const token = await tokenResponse.json();
+    if (typeof token?.value !== "string" || !token.value)
+      throw new RouteError("invalid OIDC token response");
+    stage = "place";
+    const response = await fetchImpl(placeUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token.value}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(placeBody(env, jobs, placementStage)),
+      signal: controller.signal,
+      redirect: "error",
+    });
+    if (response.status !== 200) {
+      if (Number.isInteger(response.status))
+        stage = `place HTTP ${response.status}`;
+      throw new RouteError("placement request returned non-200");
+    }
+    stage = "answer";
+    const answer = parseAnswer(await response.json(), classes, tolerant);
+    routes = answer.routes;
+    if (answer.dropped.length)
+      warn(
+        `CI placement answered a malformed ${answer.dropped.join(", ")} route; only that route is empty.`,
+      );
+  } catch {
+    routes = {};
+    warn(`CI placement unavailable (${stage}); every route output is empty.`);
+  } finally {
+    if (timer !== undefined) clearTimer(timer);
+  }
+  return finish();
+
+  function finish() {
+    const outputs = Object.fromEntries(
+      classes.map((kind) => [`route_${kind}`, routes[kind]?.route ?? ""]),
+    );
+    const reasons = Object.fromEntries(
+      classes
+        .filter((kind) => typeof routes[kind]?.reason === "string")
+        .map((kind) => [kind, routes[kind].reason]),
+    );
+    const summary =
+      "## CI placement\n\n| Class | Route | Expected wait (s) |\n| --- | --- | --- |\n" +
+      classes
+        .map(
+          (kind) =>
+            `| ${kind} | ${outputs[`route_${kind}`] || "none"} | ${routes[kind]?.expected_wait_s ?? "—"} |\n`,
+        )
+        .join("");
+    for (const [file, text] of [
+      [
+        env.GITHUB_OUTPUT,
+        Object.entries(outputs)
+          .map(([key, value]) => `${key}=${value}\n`)
+          .join("") + `reasons=${JSON.stringify(reasons)}\n`,
+      ],
+      [env.GITHUB_STEP_SUMMARY, classes.length ? summary : ""],
+    ]) {
+      if (!file || !text) continue;
+      try {
+        appendFile(file, text, "utf8");
+      } catch {
+        warn("Could not write the placement outputs or summary.");
+      }
+    }
+    return outputs;
+  }
+}
+
+// Run as the Action's entry (`node src/route.mjs`), through any symlink.
+const entry = (() => {
+  try {
+    return pathToFileURL(fs.realpathSync(process.argv[1])).href;
+  } catch {
+    return "";
+  }
+})();
+if (entry === import.meta.url) {
+  await main();
+  // fetch keeps idle sockets open for the server's keep-alive time; the step
+  // is done once stdout is flushed.
+  process.stdout.write("", () => process.exit(0));
+}

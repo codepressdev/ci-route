@@ -1,0 +1,48 @@
+name: ci-route
+description: >
+  Ask a ci-runners scheduler's /place whether each runner class of this run goes to its self-hosted runners or to
+  hosted runners. Writes one route_<class> output per class in `jobs`: "server", "hosted", or empty when placement
+  is unavailable. The step never fails.
+
+inputs:
+  jobs:
+    description: >
+      The job table: a JSON object of runner class -> how many jobs of that class this run will start, e.g.
+      {"small": 4, "medium": 1}. Each class gets a route_<class> output.
+    required: true
+  place_url:
+    description: The scheduler's /place URL (https; plain http only to 127.0.0.1, ::1 or localhost)
+    required: true
+  audience:
+    description: >
+      The OIDC audience the scheduler accepts: the value of `router_oidc.audience` in its config.json. The scheduler
+      answers 401 to any other audience, and to every request when it has none.
+    required: true
+  stage:
+    description: >
+      A later placement call's name in the same run (a lowercase job id), so it gets its own decision instead of
+      the first call's. Empty for the run's first call.
+    required: false
+    default: ""
+  trusted_events:
+    description: >
+      Event names whose runs may ask, added to the default list by exact name (space or comma separated). A
+      pull_request is trusted only when its head is this repository and not a fork; pull_request_target is never
+      trusted.
+    required: false
+    default: "push schedule workflow_dispatch repository_dispatch pull_request"
+  tolerant_classes:
+    description: >
+      Classes whose malformed answer leaves only that class's route empty (space or comma separated), e.g. a
+      remote pool's classes. Empty by default: any malformed class empties every route. Transport errors, a non-200
+      status and an unparseable answer always empty every route.
+    required: false
+    default: ""
+
+outputs:
+  reasons:
+    description: JSON object of each answered class's reason, `{}` when placement is unavailable
+
+runs:
+  using: node24
+  main: src/route.mjs
