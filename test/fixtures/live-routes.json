@@ -5128,8 +5128,8 @@
         "oidc": true
       },
       "jobs": {
-        "small": 6,
-        "medium": 5,
+        "small": 5,
+        "medium": 6,
         "large": 0
       },
       "place": {
