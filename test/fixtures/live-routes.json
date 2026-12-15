@@ -4581,6 +4581,1385 @@
     },
     {
       "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "selected",
+          "backend_test_mode": "selected",
+          "backend_test_shards": "[1,2]",
+          "backend_test_shards_mac": "[1,2,3,4]"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "selected",
+          "backend_test_mode": "selected",
+          "backend_test_shards": "[1,2]",
+          "backend_test_shards_mac": "[1,2,3,4]"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "selected",
+          "backend_test_mode": "selected",
+          "backend_test_shards": "[1,2]",
+          "backend_test_shards_mac": "[1,2,3,4]"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "a server medium class under six vCPUs uses the four-session selected plan and eight-shard full plan"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "selected",
+          "backend_test_mode": "selected",
+          "backend_test_shards": "[1,2]",
+          "backend_test_shards_mac": "[1,2,3,4]"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "value": "jwt",
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": 1.05,
+            "busy_cores_5m": 54.2,
+            "cpu_cores": 192,
+            "active_vcpus": 78,
+            "cpu_psi": 0.12,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 6.4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": true,
+            "slowdown_ratio": null,
+            "busy_cores_5m": 112.4,
+            "cpu_cores": 192,
+            "active_vcpus": 168,
+            "cpu_psi": 0.8,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": "false"
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": null
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": []
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": "bad"
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 503
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "unreachable": true
+      },
+      "routes": {
+        "route_small": "",
+        "route_medium": "",
+        "route_large": "",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "hosted",
+              "expected_wait_s": 900,
+              "reason": "backlog"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": 1.05,
+            "busy_cores_5m": 54.2,
+            "cpu_cores": 192,
+            "active_vcpus": 78,
+            "cpu_psi": 0.12,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 6.4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "hosted",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "tool_spills": {
+            "medium": "remote"
+          },
+          "spill_tools": {
+            "medium": ["docker"]
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": 1.05,
+            "busy_cores_5m": 54.2,
+            "cpu_cores": 192,
+            "active_vcpus": 78,
+            "cpu_psi": 0.12,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 6.4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "pull_request",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          },
+          "pull_request": {
+            "head": {
+              "repo": {
+                "full_name": "someone/codepress",
+                "fork": true
+              }
+            },
+            "base": {
+              "repo": {
+                "full_name": "acme/widgets"
+              }
+            }
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": 1.05,
+            "busy_cores_5m": 54.2,
+            "cpu_cores": 192,
+            "active_vcpus": 78,
+            "cpu_psi": 0.12,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 6.4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "full",
+          "backend_test_mode": "full"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 9,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": 1.05,
+            "busy_cores_5m": 54.2,
+            "cpu_cores": 192,
+            "active_vcpus": 78,
+            "cpu_psi": 0.12,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 6.4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
+        "file": "ci-route-run.test.mjs",
+        "test": "full-scope backend shards adapt between 6 and 8 from /place pool_speed and fail safe to 8"
+      },
+      "inputs": {
+        "workflow": "ci.yml",
+        "scope": {
+          "python": "true",
+          "test_scope": "selected",
+          "backend_test_mode": "selected",
+          "backend_test_shards": "[1,2]",
+          "backend_test_shards_mac": "[1,2,3,4]"
+        },
+        "stage": "",
+        "run_attempt": "1",
+        "event_name": "push",
+        "event": {
+          "repository": {
+            "full_name": "acme/widgets",
+            "private": true
+          }
+        },
+        "repository": "acme/widgets",
+        "oidc": true
+      },
+      "jobs": {
+        "small": 8,
+        "medium": 3,
+        "large": 0
+      },
+      "place": {
+        "status": 200,
+        "answer": {
+          "routes": {
+            "small": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "medium": {
+              "route": "server",
+              "expected_wait_s": 0,
+              "reason": "idle"
+            },
+            "large": {
+              "route": "server",
+              "expected_wait_s": 20,
+              "reason": "wait"
+            }
+          },
+          "pool_speed": {
+            "degraded": false,
+            "slowdown_ratio": 1.05,
+            "busy_cores_5m": 54.2,
+            "cpu_cores": 192,
+            "active_vcpus": 78,
+            "cpu_psi": 0.12,
+            "basis": "busy_cores_5m",
+            "window_s": 300,
+            "sample_age_s": 6.4
+          }
+        }
+      },
+      "routes": {
+        "route_small": "server",
+        "route_medium": "server",
+        "route_large": "server",
+        "route_macos-arm64": "",
+        "route_linux-arm64": ""
+      }
+    },
+    {
+      "source": {
         "file": "ci-route-run-scheduler.test.mjs",
         "test": "today's scheduler rejects the remote keys, and the Linux answer still arrives exactly as on main"
       },

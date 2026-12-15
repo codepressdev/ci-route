@@ -30,8 +30,8 @@ async function replay(c, tolerant) {
 }
 
 test("the fixture holds every recorded call, most of them answered by /place", () => {
-  assert.equal(fixture.cases.length, 119);
-  assert.equal(posted.length, 95);
+  assert.equal(fixture.cases.length, 141);
+  assert.equal(posted.length, 117);
   assert.deepEqual(fixture.tolerant_classes, ["macos-arm64", "linux-arm64"]);
   assert.ok(posted.filter((c) => c.place.status === 200).length >= 60);
 });
