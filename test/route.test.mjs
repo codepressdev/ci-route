@@ -67,6 +67,43 @@ test("a class the answer leaves out, or a class nobody asked for, is not written
   });
 });
 
+test("an additive top-level pool_speed object in /place responses is accepted with zero errors", async () => {
+  for (const pool_speed of [
+    {
+      degraded: false,
+      slowdown_ratio: 1.05,
+      busy_cores_5m: 54.2,
+      cpu_cores: 192,
+      active_vcpus: 78,
+      cpu_psi: 0.12,
+      basis: "busy_cores_5m",
+      window_s: 300,
+      sample_age_s: 6.4,
+    },
+    {
+      degraded: true,
+      slowdown_ratio: null,
+      busy_cores_5m: null,
+      cpu_cores: null,
+      active_vcpus: null,
+      cpu_psi: null,
+      basis: "no_samples",
+      window_s: 300,
+      sample_age_s: null,
+    },
+  ]) {
+    const { seen, options } = harness({
+      inputs: { jobs: { small: 2, medium: 1 } },
+      place: { status: 200, answer: { ...answer, pool_speed } },
+    });
+    assert.deepEqual(await main(options), {
+      route_small: "server",
+      route_medium: "hosted",
+    });
+    assert.deepEqual([seen.warnings, seen.errors], [[], []]);
+  }
+});
+
 for (const [missing, inputs] of [
   ["place_url", { place_url: "" }],
   ["audience", { audience: "" }],
