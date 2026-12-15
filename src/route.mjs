@@ -161,6 +161,39 @@ export function validRoute(value) {
   );
 }
 
+const POOL_SPEED_NUMBERS = Object.freeze([
+  "slowdown_ratio",
+  "busy_cores_5m",
+  "cpu_cores",
+  "active_vcpus",
+  "cpu_psi",
+  "window_s",
+  "sample_age_s",
+]);
+
+/** Optional top-level /place pool_speed telemetry. */
+export function validPoolSpeed(value) {
+  if (!record(value) || typeof value.degraded !== "boolean") return false;
+  for (const key of POOL_SPEED_NUMBERS) {
+    if (
+      !Object.hasOwn(value, key) ||
+      value[key] === undefined ||
+      value[key] === null
+    )
+      continue;
+    if (typeof value[key] !== "number" || !Number.isFinite(value[key]))
+      return false;
+  }
+  if (
+    Object.hasOwn(value, "basis") &&
+    value.basis !== undefined &&
+    value.basis !== null &&
+    typeof value.basis !== "string"
+  )
+    return false;
+  return true;
+}
+
 /** Classes whose malformed answer drops only that class (space or comma separated). */
 export function parseTolerantClasses(raw) {
   const names = String(raw ?? "")
@@ -172,9 +205,11 @@ export function parseTolerantClasses(raw) {
 }
 
 /**
- * The answered routes for the table's classes, and the tolerant classes
- * dropped for a malformed answer. A class the answer leaves out keeps an empty
- * route. A malformed class fails the whole answer unless it is tolerant.
+ * The answered routes for the table's classes, the tolerant classes dropped
+ * for a malformed answer, and the validated optional top-level `pool_speed`
+ * (`null` when absent or malformed). A class the answer leaves out keeps an
+ * empty route. A malformed class fails the whole answer unless it is tolerant;
+ * a malformed `pool_speed` drops only `poolSpeed` without failing `routes`.
  */
 export function parseAnswer(body, classes, tolerant = []) {
   if (!record(body) || !record(body.routes))
@@ -187,7 +222,12 @@ export function parseAnswer(body, classes, tolerant = []) {
     else if (tolerant.includes(kind)) dropped.push(kind);
     else throw new RouteError("malformed placement answer");
   }
-  return { routes, dropped };
+  const hasPoolSpeed =
+    Object.hasOwn(body, "pool_speed") && body.pool_speed !== undefined;
+  const poolSpeed =
+    hasPoolSpeed && validPoolSpeed(body.pool_speed) ? body.pool_speed : null;
+  const poolSpeedMalformed = hasPoolSpeed && poolSpeed === null;
+  return { routes, dropped, poolSpeed, poolSpeedMalformed };
 }
 
 /** The request body /place reads (protocol v1). */
@@ -204,7 +244,7 @@ export function placeBody(env, jobs, stage) {
 
 const input = (env, name) => env[`INPUT_${name.toUpperCase()}`] ?? "";
 
-export async function main({
+export async function route({
   env = process.env,
   fetchImpl = globalThis.fetch,
   readFile = fs.readFileSync,
@@ -217,6 +257,7 @@ export async function main({
 } = {}) {
   let classes = [];
   let routes = {};
+  let poolSpeed = null;
   let timer;
   // A fixed stage name for the warning, never provider text (which may carry
   // request URLs or credentials); only a /place status code is appended.
@@ -291,12 +332,16 @@ export async function main({
     stage = "answer";
     const answer = parseAnswer(await response.json(), classes, tolerant);
     routes = answer.routes;
+    poolSpeed = answer.poolSpeed;
     if (answer.dropped.length)
       warn(
         `CI placement answered a malformed ${answer.dropped.join(", ")} route; only that route is empty.`,
       );
+    if (answer.poolSpeedMalformed)
+      warn("CI placement answered malformed pool_speed; ignoring pool speed.");
   } catch {
     routes = {};
+    poolSpeed = null;
     warn(`CI placement unavailable (${stage}); every route output is empty.`);
   } finally {
     if (timer !== undefined) clearTimer(timer);
@@ -336,8 +381,12 @@ export async function main({
         warn("Could not write the placement outputs or summary.");
       }
     }
-    return outputs;
+    return { outputs, routes, poolSpeed };
   }
+}
+
+export async function main(options = {}) {
+  return (await route(options)).outputs;
 }
 
 // Run as the Action's entry (`node src/route.mjs`), through any symlink.

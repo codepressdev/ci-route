@@ -5,8 +5,11 @@ import {
   PROTOCOL_VERSION,
   TRUSTED_EVENTS,
   main,
+  parseAnswer,
   parsePlaceUrl,
+  route,
   trustedEvent,
+  validPoolSpeed,
 } from "../src/route.mjs";
 import { REPOSITORY, harness, writtenOutputs } from "./harness.mjs";
 
@@ -67,7 +70,7 @@ test("a class the answer leaves out, or a class nobody asked for, is not written
   });
 });
 
-test("an additive top-level pool_speed object in /place responses is accepted with zero errors", async () => {
+test("an additive top-level pool_speed object in /place responses is validated and passed through route() with zero errors", async () => {
   for (const pool_speed of [
     {
       degraded: false,
@@ -91,17 +94,87 @@ test("an additive top-level pool_speed object in /place responses is accepted wi
       window_s: 300,
       sample_age_s: null,
     },
+    {
+      degraded: false,
+    },
   ]) {
+    assert.equal(validPoolSpeed(pool_speed), true, JSON.stringify(pool_speed));
+    const parsed = parseAnswer({ ...answer, pool_speed }, ["small", "medium"]);
+    assert.deepEqual(parsed.poolSpeed, pool_speed);
+    assert.equal(parsed.poolSpeedMalformed, false);
     const { seen, options } = harness({
       inputs: { jobs: { small: 2, medium: 1 } },
       place: { status: 200, answer: { ...answer, pool_speed } },
     });
-    assert.deepEqual(await main(options), {
+    const result = await route(options);
+    assert.deepEqual(result.outputs, {
       route_small: "server",
       route_medium: "hosted",
     });
+    assert.deepEqual(result.poolSpeed, pool_speed);
     assert.deepEqual([seen.warnings, seen.errors], [[], []]);
   }
+  // Absent pool_speed returns poolSpeed: null without any warning.
+  const absent = harness({
+    inputs: { jobs: { small: 2, medium: 1 } },
+    place: { status: 200, answer },
+  });
+  const absentResult = await route(absent.options);
+  assert.deepEqual(absentResult.outputs, {
+    route_small: "server",
+    route_medium: "hosted",
+  });
+  assert.equal(absentResult.poolSpeed, null);
+  assert.deepEqual([absent.seen.warnings, absent.seen.errors], [[], []]);
+});
+
+test("malformed pool_speed logs a warning, returns poolSpeed: null, and preserves answered routes", async () => {
+  for (const bad of [
+    null,
+    [],
+    "normal",
+    {},
+    { degraded: "false" },
+    { degraded: 0 },
+    { degraded: false, slowdown_ratio: "bad" },
+    { degraded: false, busy_cores_5m: Number.NaN },
+    { degraded: false, cpu_cores: Number.POSITIVE_INFINITY },
+    { degraded: false, active_vcpus: "78" },
+    { degraded: false, cpu_psi: false },
+    { degraded: false, window_s: "300" },
+    { degraded: false, sample_age_s: {} },
+    { degraded: false, basis: 123 },
+  ]) {
+    assert.equal(validPoolSpeed(bad), false, JSON.stringify(bad));
+    const parsed = parseAnswer({ ...answer, pool_speed: bad }, [
+      "small",
+      "medium",
+    ]);
+    assert.equal(parsed.poolSpeed, null, JSON.stringify(bad));
+    assert.equal(parsed.poolSpeedMalformed, true, JSON.stringify(bad));
+    const { seen, options } = harness({
+      inputs: { jobs: { small: 2, medium: 1 } },
+      place: { status: 200, answer: { ...answer, pool_speed: bad } },
+    });
+    const result = await route(options);
+    assert.deepEqual(result.outputs, {
+      route_small: "server",
+      route_medium: "hosted",
+    });
+    assert.equal(result.poolSpeed, null);
+    assert.deepEqual(seen.warnings, [
+      "CI placement answered malformed pool_speed; ignoring pool speed.",
+    ]);
+    assert.deepEqual(seen.errors, []);
+  }
+  // A /place error also returns poolSpeed: null.
+  const failed = harness({
+    inputs: { jobs: { small: 2, medium: 1 } },
+    place: { status: 503, answer: { error: "unavailable" } },
+  });
+  const failedResult = await route(failed.options);
+  assert.deepEqual(failedResult.outputs, empty);
+  assert.equal(failedResult.poolSpeed, null);
 });
 
 for (const [missing, inputs] of [
