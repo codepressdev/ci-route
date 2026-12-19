@@ -2685,7 +2685,7 @@
         "oidc": true
       },
       "jobs": {
-        "small": 8,
+        "small": 9,
         "medium": 0,
         "large": 0
       },
@@ -2748,7 +2748,7 @@
         "oidc": true
       },
       "jobs": {
-        "small": 8,
+        "small": 9,
         "medium": 0,
         "large": 0
       },
@@ -2807,7 +2807,7 @@
         "oidc": true
       },
       "jobs": {
-        "small": 8,
+        "small": 9,
         "medium": 0,
         "large": 0
       },
@@ -2990,14 +2990,14 @@
         "oidc": true
       },
       "jobs": {
-        "small": 9,
+        "small": 10,
         "medium": 1,
         "large": 0
       },
       "rejected": [
         {
           "counts": {
-            "small": 9,
+            "small": 10,
             "medium": 1,
             "large": 0,
             "macos-arm64": 1,
