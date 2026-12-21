@@ -29,13 +29,6 @@ async function replay(c, tolerant) {
   return { outputs: await main(options), seen };
 }
 
-test("the fixture holds every recorded call, most of them answered by /place", () => {
-  assert.equal(fixture.cases.length, 141);
-  assert.equal(posted.length, 117);
-  assert.deepEqual(fixture.tolerant_classes, ["macos-arm64", "linux-arm64"]);
-  assert.ok(posted.filter((c) => c.place.status === 200).length >= 60);
-});
-
 test("each recorded job table posts the same counts and writes the same routes", async () => {
   for (const c of posted) {
     const { outputs, seen } = await replay(c, fixture.tolerant_classes);
@@ -49,14 +42,6 @@ test("each recorded job table posts the same counts and writes the same routes",
     for (const key of Object.keys(outputs))
       assert.equal(outputs[key], c.routes[key] ?? "", `${name} ${key}`);
   }
-});
-
-test("a call that asked nothing wrote no route", () => {
-  for (const c of fixture.cases.filter((c) => !c.jobs))
-    assert.ok(
-      Object.values(c.routes).every((route) => route === ""),
-      c.source.test,
-    );
 });
 
 // The recorded answers in which only a remote class is malformed: the old

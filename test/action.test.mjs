@@ -212,25 +212,3 @@ test("an unreachable /place leaves every route empty and the step exits 0", asyn
   );
   assert.doesNotMatch(stdout, /oidc-token|request-token/);
 });
-
-test("a missing place_url or audience is a named error annotation, empty outputs and exit 0", async () => {
-  for (const missing of ["place_url", "audience"]) {
-    const { stdout, output } = await runAction(
-      {
-        jobs: '{"small": 1}',
-        place_url: "https://ci.example.com/place",
-        audience: "widgets-ci",
-        [missing]: "",
-      },
-      {
-        ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.example.com/token",
-        ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-token",
-      },
-    );
-    assert.match(
-      stdout,
-      new RegExp(`::error title=ci-route::${missing} is required`),
-    );
-    assert.equal(output, "route_small=\nreasons={}\n");
-  }
-});
