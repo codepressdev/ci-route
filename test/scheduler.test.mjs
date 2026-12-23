@@ -36,7 +36,8 @@ async function scheduler(line) {
 }
 after(() => child?.kill());
 
-async function place(inputs, headroom, runId) {
+// `lost`: how many of the scheduler's answers never reach the client.
+async function place(inputs, headroom, runId, lost = 0) {
   const posts = [];
   const { options } = harness({ inputs, env: { GITHUB_RUN_ID: runId } });
   const token = options.fetchImpl;
@@ -45,6 +46,9 @@ async function place(inputs, headroom, runId) {
     const body = JSON.parse(init.body);
     posts.push(body);
     const { status, body: answer } = await scheduler({ body, headroom });
+    if (posts.length <= lost) throw new TypeError("fetch failed");
+    // A later request finds no room left: only a saved decision says server.
+    headroom = {};
     return { status, json: async () => answer };
   };
   return { outputs: await main(options), posts };
@@ -86,6 +90,30 @@ test(
     assert.equal(later.posts[0].stage, "e2e-route");
     assert.equal(entry.outputs.route_medium, "server");
     assert.equal(later.outputs.route_medium, "hosted");
+  },
+);
+
+test(
+  "a retry after a lost answer gets the saved placement, and the scheduler holds one reservation",
+  { skip },
+  async () => {
+    await scheduler({ reset: true });
+    // Another run's promises, so an undecided request would have to wait.
+    await place({ jobs: { medium: 40 } }, { medium: 40 }, "40");
+    for (const stage of ["", "e2e-route"]) {
+      const { outputs, posts } = await place(
+        { jobs: { medium: 3 }, stage },
+        { medium: 50 },
+        "41",
+        1,
+      );
+      assert.equal(posts.length, 2);
+      assert.deepEqual(posts[1], posts[0]);
+      assert.equal(outputs.route_medium, "server");
+    }
+    const { body } = await scheduler({ ledger: true });
+    assert.deepEqual(body.decisions, ["40:1", "41:1", "41:1:e2e-route"]);
+    assert.equal(body.promised.medium, 40 + 3 + 3);
   },
 );
 

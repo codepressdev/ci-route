@@ -33,8 +33,10 @@ export function runEnv(inputs = {}, env = {}) {
 
 /**
  * Options for main(): `place` is the /place reply ({status, answer},
- * {unreachable: true} or {status, invalid_json: true}); `event` is the event
- * payload. Records the token URLs, the /place bodies, warnings, errors and writes.
+ * {unreachable: true}, {hangs: true} or {status, invalid_json: true}), or a list
+ * of them, one per request (the last one repeats); `event` is the event payload.
+ * Records the token URLs, the /place bodies, warnings, errors, log lines, retry
+ * delays (which pass at once) and writes.
  */
 export function harness({
   inputs,
@@ -42,7 +44,16 @@ export function harness({
   event = PUSH_EVENT,
   place = { status: 200, answer: { routes: {} } },
 } = {}) {
-  const seen = { tokens: [], posts: [], warnings: [], errors: [], writes: {} };
+  const seen = {
+    tokens: [],
+    posts: [],
+    warnings: [],
+    errors: [],
+    logs: [],
+    delays: [],
+    writes: {},
+  };
+  const replies = [place].flat();
   const options = {
     env: runEnv(inputs, env),
     readFile: (file) => {
@@ -54,6 +65,10 @@ export function harness({
     },
     warn: (message) => seen.warnings.push(message),
     error: (message) => seen.errors.push(message),
+    log: (message) => seen.logs.push(message),
+    sleep: async (ms) => {
+      seen.delays.push(ms);
+    },
     fetchImpl: async (url, init = {}) => {
       if (!init.method) {
         seen.tokens.push(String(url));
@@ -64,18 +79,28 @@ export function harness({
         authorization: init.headers.Authorization,
         body: JSON.parse(init.body),
       });
-      if (place.unreachable) throw new TypeError("fetch failed");
+      const reply = replies[Math.min(seen.posts.length, replies.length) - 1];
+      if (reply.unreachable) throw new TypeError("fetch failed");
+      if (reply.hangs) return untilAborted(init.signal);
       return {
-        status: place.status,
+        status: reply.status,
         json: async () => {
-          if (place.invalid_json) throw new SyntaxError("Unexpected token");
-          return place.answer;
+          if (reply.invalid_json) throw new SyntaxError("Unexpected token");
+          return reply.answer;
         },
       };
     },
   };
   return { seen, options };
 }
+
+/** What a fetch or a body read that never answers does: reject on the abort. */
+export const untilAborted = (signal) =>
+  new Promise((_, reject) => {
+    const abort = () => reject(new DOMException("aborted", "AbortError"));
+    if (signal.aborted) abort();
+    else signal.addEventListener("abort", abort);
+  });
 
 /** The route_<class> outputs written to GITHUB_OUTPUT, and reasons. */
 export function writtenOutputs(text = "") {

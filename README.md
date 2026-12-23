@@ -62,7 +62,7 @@ jobs:
 - `route_<class>`, for each class in `jobs`: `server`, `hosted`, or empty. An empty route means the job should keep the routing it uses without the router.
 - `reasons`: a JSON object with the scheduler's reason for each answered class, e.g. `{"small":"idle"}`. It is `{}` when placement is unavailable.
 
-Before the step finishes it also writes a table of classes, routes and expected waits to the step summary.
+Before the step finishes it also writes a table of classes, routes and expected waits to the step summary, and says there when it needed a second attempt.
 
 ## When outputs are empty
 
@@ -71,10 +71,18 @@ The step never fails. Every output is empty, and the log says why with a warning
 - an input is missing or invalid (`place_url is required`, `audience is required`, `jobs must be a JSON object of class counts`, …);
 - the event is not trusted (a fork's pull request, `merge_group` unless listed, …);
 - the job has no `id-token: write`;
-- the token request or `/place` fails, is unreachable, takes more than 5 seconds in total, or answers anything but 200;
+- the token request or `/place` still fails after the [retry](#retry), or answers anything but 200, 429 or a 5xx;
 - the answer is not JSON, has no `routes` object, or gives a class outside `tolerant_classes` a route other than `server`/`hosted` with a finite, non-negative `expected_wait_s` (or `null`).
 
 Warnings name only a fixed stage and a status code, never server text or tokens.
+
+## Retry
+
+The token request and `/place` share one retry. It follows a timeout, a network error, a 429 or a 5xx, after a random delay of 0.5 to 1.5 seconds, and uses the token again when there is one. Any other status, a malformed answer, an untrusted event and invalid configuration are not retried.
+
+The whole call takes at most 15 seconds. The first attempt gets 5 of them and the second gets the rest, at least 8.5. The scheduler works on one request for up to 10 seconds and saves its decision per run, attempt and stage, so a second request that arrives while the first is still in progress gets the same decision and reserves nothing more. The exception is a scheduler that is still reloading its signing keys: it answers the second request 401, which is not retried, so every output is empty.
+
+The log has one line per attempt: `ci-route: attempt=1 answered`, or `ci-route: attempt=1 failed (<stage>)`. Only the final failure is a warning.
 
 ## Protocol
 

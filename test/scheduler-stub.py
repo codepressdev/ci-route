@@ -1,7 +1,7 @@
 """Answer /place requests with the ci-runners scheduler's own request parsing and placement decision.
 
 Test helper for test/scheduler.test.mjs. Each stdin line is {"body": <request>, "headroom": {class: n}}
-or {"reset": true} for a fresh router; each stdout line is {"status": n, "body": <answer>}. Like the
+or {"reset": true} for a fresh router, or {"ledger": true} for its saved decisions; each stdout line is {"status": n, "body": <answer>}. Like the
 scheduler's /place, a request that validate_request refuses is a 400 that records nothing. Stdlib only;
 no network. Loads the runtime from ../../ci-runners/linux, beside this package in the monorepo.
 """
@@ -30,6 +30,9 @@ def answer(line):
     if line.get("reset"):
         ROUTER = fresh_router()
         return 0, {}
+    if line.get("ledger"):
+        return 0, {"decisions": sorted(ROUTER.dump()["decisions"]),
+                   "promised": {kind: ROUTER.promised(kind) for kind in CLASSES}}
     try:
         request = placement.validate_request(line["body"], CLASSES)
     except ValueError:

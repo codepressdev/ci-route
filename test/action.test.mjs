@@ -184,8 +184,15 @@ test("run from the copy, it asks the token and /place servers and writes the rou
   });
 });
 
-test("an unreachable /place leaves every route empty and the step exits 0", async () => {
+// A --import preload: the retry's delay (at most 1.5 s) passes at once.
+const NO_RETRY_DELAY = `--import data:text/javascript,${encodeURIComponent(
+  "const real = setTimeout; globalThis.setTimeout = (fn, ms, ...args) => real(fn, ms <= 1500 ? 0 : ms, ...args);",
+)}`;
+
+test("an unreachable /place is asked twice, leaves every route empty and the step exits 0", async () => {
+  let tokens = 0;
   const tokenUrl = await listen((req, res) => {
+    tokens++;
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ value: "oidc-token" }));
   });
@@ -203,12 +210,46 @@ test("an unreachable /place leaves every route empty and the step exits 0", asyn
     {
       ACTIONS_ID_TOKEN_REQUEST_URL: `${tokenUrl}/token`,
       ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-token",
+      NODE_OPTIONS: NO_RETRY_DELAY,
     },
   );
   assert.equal(output, "route_small=\nroute_medium=\nreasons={}\n");
-  assert.match(
+  assert.equal(
     stdout,
-    /::warning title=ci-route::CI placement unavailable \(place\)/,
+    "ci-route: attempt=1 failed (place)\nci-route: attempt=2 failed (place)\n" +
+      "::warning title=ci-route::CI placement unavailable (place); every route output is empty.\n",
   );
-  assert.doesNotMatch(stdout, /oidc-token|request-token/);
+  assert.equal(tokens, 1);
+});
+
+test("a redirect from /place is not followed and not retried", async () => {
+  const asked = [];
+  const origin = await listen((req, res) => {
+    asked.push(req.url.split("?")[0]);
+    if (req.url === "/place") {
+      res.writeHead(302, { Location: "/elsewhere" });
+      return res.end();
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ value: "oidc-token" }));
+  });
+  const { stdout, output } = await runAction(
+    {
+      jobs: '{"small": 3}',
+      place_url: `${origin}/place`,
+      audience: "widgets-ci",
+    },
+    {
+      ACTIONS_ID_TOKEN_REQUEST_URL: `${origin}/token`,
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-token",
+      NODE_OPTIONS: NO_RETRY_DELAY,
+    },
+  );
+  assert.deepEqual(asked, ["/token", "/place"]);
+  assert.equal(output, "route_small=\nreasons={}\n");
+  assert.equal(
+    stdout,
+    "ci-route: attempt=1 failed (place HTTP 302)\n" +
+      "::warning title=ci-route::CI placement unavailable (place HTTP 302); every route output is empty.\n",
+  );
 });

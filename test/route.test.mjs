@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   BUDGET_MS,
+  FIRST_ATTEMPT_MS,
+  MAX_ATTEMPTS,
   PROTOCOL_VERSION,
+  RETRY_DELAY_MS,
   TRUSTED_EVENTS,
   main,
   parseAnswer,
@@ -11,7 +14,12 @@ import {
   trustedEvent,
   validPoolSpeed,
 } from "../src/route.mjs";
-import { REPOSITORY, harness, writtenOutputs } from "./harness.mjs";
+import {
+  REPOSITORY,
+  harness,
+  untilAborted,
+  writtenOutputs,
+} from "./harness.mjs";
 
 const answer = {
   routes: {
@@ -52,8 +60,10 @@ test("one token for the audience and one v1 POST write each class's route and re
     route_medium: "hosted",
     reasons: JSON.stringify({ small: "idle", medium: "backlog" }),
   });
-  assert.match(seen.writes.summary, /\| medium \| hosted \| 900 \|/);
+  assert.match(seen.writes.summary, /\| medium \| hosted \| 900 \|\n$/);
   assert.deepEqual([seen.warnings, seen.errors], [[], []]);
+  assert.deepEqual(seen.logs, ["ci-route: attempt=1 answered"]);
+  assert.deepEqual(seen.delays, []);
 });
 
 test("a class the answer leaves out, or a class nobody asked for, is not written as a route", async () => {
@@ -304,35 +314,160 @@ test("a failed token request empties every route", async () => {
   const { seen, options } = harness({ place: { status: 200, answer } });
   options.fetchImpl = async () => ({ status: 403, json: async () => ({}) });
   assert.deepEqual(await main(options), empty);
+  assert.deepEqual(seen.logs, ["ci-route: attempt=1 failed (oidc)"]);
   assert.deepEqual(seen.warnings, [
     "CI placement unavailable (oidc); every route output is empty.",
   ]);
 });
 
-test("one budget aborts a /place call that never answers", async () => {
-  const { seen, options } = harness();
-  let fire;
-  options.setTimer = (callback, ms) => {
-    assert.equal(ms, BUDGET_MS);
-    fire = callback;
-    return 7;
+/** Run main() on mocked timers; `at` stamps each request with its time in ms. */
+async function runTimed(t, { seen, options }, random) {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  delete options.sleep;
+  options.random = () => random;
+  const at = { tokens: [], posts: [] };
+  const inner = options.fetchImpl;
+  options.fetchImpl = (url, init) => {
+    (init.method ? at.posts : at.tokens).push(Date.now());
+    return inner(url, init);
   };
-  let cleared;
-  options.clearTimer = (id) => (cleared = id);
-  const token = options.fetchImpl;
-  options.fetchImpl = (url, init) =>
-    init.method
-      ? new Promise((_, reject) => {
-          init.signal.addEventListener("abort", () =>
-            reject(new DOMException("aborted", "AbortError")),
-          );
-          fire();
-        })
-      : token(url, init);
+  let outputs;
+  const run = main(options).then((value) => (outputs = value));
+  while (!outputs && Date.now() < 2 * BUDGET_MS) {
+    await new Promise((resolve) => setImmediate(resolve));
+    if (!outputs) t.mock.timers.tick(100);
+  }
+  await run;
+  return { outputs, at, elapsed: Date.now(), seen };
+}
+
+test("a first /place that times out is asked once more with the same token, and the second answer is used", async (t) => {
+  const { outputs, at, seen } = await runTimed(
+    t,
+    harness({ place: [{ hangs: true }, { status: 200, answer }] }),
+    0,
+  );
+  assert.deepEqual(outputs, { route_small: "server", route_medium: "hosted" });
+  assert.equal(seen.tokens.length, 1);
+  assert.deepEqual(at.posts, [0, FIRST_ATTEMPT_MS + RETRY_DELAY_MS.min]);
+  assert.deepEqual(seen.posts[1], seen.posts[0]);
+  assert.deepEqual(seen.logs, [
+    "ci-route: attempt=1 failed (place)",
+    "ci-route: attempt=2 answered",
+  ]);
+  assert.match(
+    seen.writes.summary,
+    /\| medium \| hosted \| 900 \|\n\nPlacement answered on attempt 2 of 2\.\n$/,
+  );
+  assert.deepEqual([seen.warnings, seen.errors], [[], []]);
+});
+
+for (const random of [0, 1])
+  test(`two attempts that never answer empty every route with one warning when the budget ends (random ${random})`, async (t) => {
+    const { outputs, at, elapsed, seen } = await runTimed(
+      t,
+      harness({ place: { hangs: true } }),
+      random,
+    );
+    assert.deepEqual(outputs, empty);
+    assert.equal(writtenOutputs(seen.writes.output).reasons, "{}");
+    assert.deepEqual(seen.warnings, [
+      "CI placement unavailable (place); every route output is empty.",
+    ]);
+    assert.equal(elapsed, BUDGET_MS);
+    assert.equal(at.posts.length, MAX_ATTEMPTS);
+    // The scheduler settles the first request within 10 s of it: the second is
+    // still waiting then, so it gets that decision.
+    assert.ok(at.posts[1] < 10_000 && BUDGET_MS > 10_000);
+    assert.deepEqual(seen.logs, [
+      "ci-route: attempt=1 failed (place)",
+      "ci-route: attempt=2 failed (place)",
+    ]);
+    assert.match(
+      seen.writes.summary,
+      /\n\nNo placement answer after 2 attempts\.\n$/,
+    );
+  });
+
+test("a token request that never answers is retried in the same budget", async (t) => {
+  const run = harness({ place: { status: 200, answer } });
+  const inner = run.options.fetchImpl;
+  let asked = 0;
+  run.options.fetchImpl = (url, init) =>
+    !init.method && ++asked === 1
+      ? untilAborted(init.signal)
+      : inner(url, init);
+  const { outputs, at, seen } = await runTimed(t, run, 1);
+  assert.deepEqual(outputs, { route_small: "server", route_medium: "hosted" });
+  assert.deepEqual(at.tokens, [0, FIRST_ATTEMPT_MS + RETRY_DELAY_MS.max]);
+  assert.equal(seen.posts.length, 1);
+  assert.deepEqual(seen.logs, [
+    "ci-route: attempt=1 failed (oidc)",
+    "ci-route: attempt=2 answered",
+  ]);
+});
+
+test("an answer cut off part-way is retried", async () => {
+  const { seen, options } = harness({ place: { status: 200, answer } });
+  const inner = options.fetchImpl;
+  options.fetchImpl = async (url, init) => {
+    const response = await inner(url, init);
+    return init.method && seen.posts.length === 1
+      ? {
+          status: 200,
+          json: async () => {
+            throw new TypeError("terminated");
+          },
+        }
+      : response;
+  };
+  assert.equal((await main(options)).route_small, "server");
+  assert.deepEqual(seen.logs, [
+    "ci-route: attempt=1 failed (answer)",
+    "ci-route: attempt=2 answered",
+  ]);
+});
+
+test("a 429 or 5xx is retried once after a random delay; any other status, or a malformed answer, never is", async () => {
+  for (const [place, retried] of [
+    [{ status: 429, answer: {} }, true],
+    [{ status: 500, answer: {} }, true],
+    [{ status: 502, answer: {} }, true],
+    [{ status: 503, answer: {} }, true],
+    [{ status: 524, answer: {} }, true],
+    [{ unreachable: true }, true],
+    [{ status: 204, answer }, false],
+    [{ status: 400, answer: {} }, false],
+    [{ status: 401, answer: {} }, false],
+    [{ status: 403, answer: {} }, false],
+    [{ status: 404, answer: {} }, false],
+    [{ status: 200, invalid_json: true }, false],
+    [{ status: 200, answer: {} }, false],
+  ]) {
+    const name = JSON.stringify(place);
+    const { seen, options } = harness({ place });
+    options.random = () => 0.5;
+    assert.deepEqual(await main(options), empty, name);
+    assert.equal(seen.tokens.length, 1, name);
+    assert.equal(seen.posts.length, retried ? 2 : 1, name);
+    assert.deepEqual(seen.delays, retried ? [1_000] : [], name);
+    assert.equal(seen.warnings.length, 1, name);
+    assert.equal(/attempts?/.test(seen.writes.summary), retried, name);
+  }
+});
+
+test("the token and /place share the one retry", async () => {
+  const { seen, options } = harness({ place: { status: 503, answer: {} } });
+  const inner = options.fetchImpl;
+  let asked = 0;
+  options.fetchImpl = async (url, init) =>
+    !init.method && ++asked === 1
+      ? { status: 502, json: async () => ({}) }
+      : inner(url, init);
   assert.deepEqual(await main(options), empty);
-  assert.equal(cleared, 7);
+  assert.deepEqual([asked, seen.posts.length, seen.delays.length], [2, 1, 1]);
   assert.deepEqual(seen.warnings, [
-    "CI placement unavailable (place); every route output is empty.",
+    "CI placement unavailable (place HTTP 503); every route output is empty.",
   ]);
 });
 
@@ -390,6 +525,7 @@ test("the trusted events are today's list; merge_group is refused unless trusted
     });
     assert.deepEqual(await main(options), empty, name);
     assert.deepEqual([seen.tokens, seen.posts], [[], []]);
+    assert.deepEqual([seen.logs, seen.delays], [[], []]);
     assert.deepEqual(seen.warnings, [
       "CI placement unavailable (event); every route output is empty.",
     ]);

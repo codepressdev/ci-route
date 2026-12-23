@@ -9,15 +9,24 @@
 // every output empty, so a job keeps whatever routing it has without the
 // router, and the step itself never fails. The one exception is a class the
 // caller lists in `tolerant_classes` (a flaky remote pool, say): a malformed
-// answer for it drops only that class.
+// answer for it drops only that class. A request that got no answer, a 429 or a
+// 5xx is tried once more after a short random delay.
 //
 // Node built-ins and fetch only: the Action runs with no install step.
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const PROTOCOL_VERSION = 1;
-// One shared budget for the token request, the /place call and its body.
-export const BUDGET_MS = 5_000;
+// The whole call: both attempts (token, /place and its body) and the delay.
+export const BUDGET_MS = 15_000;
+// The first attempt's share. The scheduler may work on a request for up to 10 s
+// and saves its decision per run, attempt and stage, so a second request it
+// accepts meanwhile gets that same decision. It starts at 6.5 s at the latest
+// and has at least 8.5 s left, past the 10 s at which the first one settles.
+export const FIRST_ATTEMPT_MS = 5_000;
+export const MAX_ATTEMPTS = 2;
+// Always random, so runs that failed together do not ask again together.
+export const RETRY_DELAY_MS = Object.freeze({ min: 500, max: 1_500 });
 export const MAX_CLASSES = 64;
 export const CLASS_NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;
 // The same stage rule as the scheduler's request parsing.
@@ -44,6 +53,9 @@ export class RouteError extends Error {
     this.name = "RouteError";
   }
 }
+
+/** A request worth one more try: no answer (timeout, network), a 429 or a 5xx. */
+class RetryableError extends RouteError {}
 
 const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -244,6 +256,44 @@ export function placeBody(env, jobs, stage) {
 
 const input = (env, name) => env[`INPUT_${name.toUpperCase()}`] ?? "";
 
+/**
+ * One request; a non-200 status throws, retryable only for a 429 or a 5xx.
+ * A redirect is never followed: it is read as its own 3xx status.
+ */
+async function ask(fetchImpl, url, init, onStatus = () => {}) {
+  let response;
+  try {
+    response = await fetchImpl(url, { ...init, redirect: "manual" });
+  } catch {
+    throw new RetryableError("no answer");
+  }
+  const { status } = response;
+  if (status === 200) return response;
+  onStatus(status);
+  throw status === 429 || (status >= 500 && status <= 599)
+    ? new RetryableError("refused for now")
+    : new RouteError("refused");
+}
+
+/** A 200's JSON. A body cut off by the timeout or the network is retryable. */
+async function readJson(response) {
+  try {
+    return await response.json();
+  } catch (problem) {
+    throw problem instanceof SyntaxError
+      ? new RouteError("answer is not JSON")
+      : new RetryableError("answer was cut off");
+  }
+}
+
+/** The step summary's line about a retry; empty when one attempt was enough. */
+export function attemptSummary({ attempts, answered }) {
+  if (attempts < 2) return "";
+  return answered
+    ? `\nPlacement answered on attempt ${attempts} of ${MAX_ATTEMPTS}.\n`
+    : `\nNo placement answer after ${attempts} attempts.\n`;
+}
+
 export async function route({
   env = process.env,
   fetchImpl = globalThis.fetch,
@@ -251,14 +301,26 @@ export async function route({
   appendFile = fs.appendFileSync,
   warn = (message) => console.log(`::warning title=ci-route::${message}`),
   error = (message) => console.log(`::error title=ci-route::${message}`),
+  log = (message) => console.log(message),
   budgetMs = BUDGET_MS,
+  firstAttemptMs = FIRST_ATTEMPT_MS,
   setTimer = setTimeout,
   clearTimer = clearTimeout,
+  sleep = (ms) => new Promise((resolve) => setTimer(resolve, ms)),
+  random = Math.random,
 } = {}) {
   let classes = [];
   let routes = {};
   let poolSpeed = null;
-  let timer;
+  let attempts = 0;
+  let answered = false;
+  const timers = [];
+  // An abort signal that fires `ms` from now.
+  const deadline = (ms) => {
+    const controller = new AbortController();
+    timers.push(setTimer(() => controller.abort(), ms));
+    return controller.signal;
+  };
   // A fixed stage name for the warning, never provider text (which may carry
   // request URLs or credentials); only a /place status code is appended.
   let stage = "setup";
@@ -297,40 +359,63 @@ export async function route({
       !env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
     )
       throw new RouteError("Actions OIDC unavailable (id-token: write)");
-    const controller = new AbortController();
-    timer = setTimer(() => controller.abort(), budgetMs);
     const tokenUrl = new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
     tokenUrl.searchParams.set("audience", audience);
-    const tokenResponse = await fetchImpl(tokenUrl, {
-      headers: {
-        Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`,
-      },
-      signal: controller.signal,
-      redirect: "error",
-    });
-    if (tokenResponse.status !== 200)
-      throw new RouteError("OIDC token request failed");
-    const token = await tokenResponse.json();
-    if (typeof token?.value !== "string" || !token.value)
-      throw new RouteError("invalid OIDC token response");
-    stage = "place";
-    const response = await fetchImpl(placeUrl, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token.value}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(placeBody(env, jobs, placementStage)),
-      signal: controller.signal,
-      redirect: "error",
-    });
-    if (response.status !== 200) {
-      if (Number.isInteger(response.status))
-        stage = `place HTTP ${response.status}`;
-      throw new RouteError("placement request returned non-200");
+    const mintToken = async (signal) => {
+      stage = "oidc";
+      const minted = await readJson(
+        await ask(fetchImpl, tokenUrl, {
+          headers: {
+            Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`,
+          },
+          signal,
+        }),
+      );
+      if (typeof minted?.value !== "string" || !minted.value)
+        throw new RouteError("invalid OIDC token response");
+      return minted.value;
+    };
+    const askPlace = async (bearer, signal) => {
+      stage = "place";
+      const response = await ask(
+        fetchImpl,
+        placeUrl,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${bearer}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(placeBody(env, jobs, placementStage)),
+          signal,
+        },
+        (status) => {
+          if (Number.isInteger(status)) stage = `place HTTP ${status}`;
+        },
+      );
+      stage = "answer";
+      return parseAnswer(await readJson(response), classes, tolerant);
+    };
+    const whole = deadline(budgetMs);
+    const first = deadline(Math.min(firstAttemptMs, budgetMs));
+    let token;
+    let answer;
+    while (!answered) {
+      attempts++;
+      const signal = attempts === 1 ? first : whole;
+      try {
+        token ??= await mintToken(signal);
+        answer = await askPlace(token, signal);
+        answered = true;
+        log(`ci-route: attempt=${attempts} answered`);
+      } catch (problem) {
+        log(`ci-route: attempt=${attempts} failed (${stage})`);
+        if (attempts >= MAX_ATTEMPTS || !(problem instanceof RetryableError))
+          throw problem;
+        const { min, max } = RETRY_DELAY_MS;
+        await sleep(Math.round(min + random() * (max - min)));
+      }
     }
-    stage = "answer";
-    const answer = parseAnswer(await response.json(), classes, tolerant);
     routes = answer.routes;
     poolSpeed = answer.poolSpeed;
     if (answer.dropped.length)
@@ -344,7 +429,7 @@ export async function route({
     poolSpeed = null;
     warn(`CI placement unavailable (${stage}); every route output is empty.`);
   } finally {
-    if (timer !== undefined) clearTimer(timer);
+    for (const timer of timers) clearTimer(timer);
   }
   return finish();
 
@@ -364,7 +449,8 @@ export async function route({
           (kind) =>
             `| ${kind} | ${outputs[`route_${kind}`] || "none"} | ${routes[kind]?.expected_wait_s ?? "—"} |\n`,
         )
-        .join("");
+        .join("") +
+      attemptSummary({ attempts, answered });
     for (const [file, text] of [
       [
         env.GITHUB_OUTPUT,
@@ -381,7 +467,7 @@ export async function route({
         warn("Could not write the placement outputs or summary.");
       }
     }
-    return { outputs, routes, poolSpeed };
+    return { outputs, routes, poolSpeed, attempts, answered };
   }
 }
 

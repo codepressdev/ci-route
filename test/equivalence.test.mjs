@@ -29,11 +29,15 @@ async function replay(c, tolerant) {
   return { outputs: await main(options), seen };
 }
 
+// The old client asked once. This one asks again after no answer or a 5xx.
+const retried = ({ place }) => place.unreachable || place.status >= 500;
+
 test("each recorded job table posts the same counts and writes the same routes", async () => {
   for (const c of posted) {
     const { outputs, seen } = await replay(c, fixture.tolerant_classes);
     const name = `${c.source.test} ${JSON.stringify(c.jobs)}`;
-    assert.equal(seen.posts.length, 1, name);
+    assert.equal(seen.posts.length, retried(c) ? 2 : 1, name);
+    assert.deepEqual(seen.posts.at(-1).body, seen.posts[0].body, name);
     assert.deepEqual(seen.posts[0].body.counts, c.jobs, name);
     assert.equal(seen.posts[0].body.v, 1, name);
     assert.equal(seen.posts[0].body.stage ?? "", c.inputs.stage, name);
